@@ -2,6 +2,12 @@
 
 Starter project RAG lokal: Neuron AI mengelola retrieval dan chat, MySQL menjadi sumber dokumen, Ollama menjalankan model chat serta embedding di komputer sendiri. Vector index disimpan lokal di `storage/vectors`.
 
+## Pendekatan skema data BPS
+
+Chatbot ini dikembangkan dengan pendekatan yang menyesuaikan skema tabel dinamis seperti yang digunakan pada website BPS. Data statistik diperlakukan sebagai pasangan indikator, tahun, dan nilai, bukan sebagai artikel dengan format tetap. Pada skema contoh proyek ini, ketiganya direpresentasikan oleh kolom `nama_indikator`, `tahun`, dan `nilai`.
+
+Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMNS`, sehingga proses indexing dapat diarahkan ke tabel data yang sesuai. Penyesuaian ini dilakukan melalui konfigurasi; proyek ini tidak otomatis menemukan atau membaca semua variasi skema BPS.
+
 ## Kebutuhan
 
 - PHP 8.1+ dengan ekstensi `curl`, `pdo_mysql`, dan `mbstring`
