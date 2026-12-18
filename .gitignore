@@ -1,0 +1,4 @@
+/vendor/
+/.env
+/storage/vectors/
+/storage/logs/

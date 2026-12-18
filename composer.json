@@ -1,0 +1,17 @@
+{
+  "name": "app/mysql-neuron-rag",
+  "description": "RAG PHP dengan Neuron AI, MySQL, dan Ollama lokal",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "neuron-core/neuron-ai": "^4.0",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}
