@@ -86,7 +86,53 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
 
    Pastikan API pada langkah sebelumnya tetap berjalan di terminal lain. URL API dapat diubah lewat environment variable `RAG_API_URL`.
 
-## Membuka API sementara melalui Cloudflare
+## Web chat client
+
+Buka `http://127.0.0.1:8000/chat.html` saat server PHP berjalan, atau buka `/chat.html` pada domain Cloudflare yang sedang aktif. Isi API URL dan Bearer token terbaru dari `.env`, lalu masukkan pertanyaan dan tekan **Kirim pertanyaan**. Token hanya digunakan oleh halaman selama request dan tidak disimpan. Gunakan URL API HTTPS jika halaman diakses melalui HTTPS; untuk menghindari masalah CORS, gunakan API URL yang sama dengan host halaman.
+
+## Menggunakan domain khusus melalui Cloudflare
+
+Untuk URL tetap, gunakan Named Tunnel. Domain `apichat.bpsrembang.my.id` harus berada pada zona Cloudflare yang sudah aktif di akun yang digunakan saat login.
+
+1. Login ke Cloudflare. Perintah ini membuka browser untuk memilih akun dan domain:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\cloudflared\cloudflared.exe" tunnel login
+   ```
+
+2. Buat tunnel dan arahkan DNS domain ke tunnel:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\cloudflared\cloudflared.exe" tunnel create bpsrembang-rag-api
+   & "$env:LOCALAPPDATA\Programs\cloudflared\cloudflared.exe" tunnel route dns bpsrembang-rag-api apichat.bpsrembang.my.id
+   ```
+
+   Simpan Tunnel UUID yang ditampilkan oleh perintah `create`.
+
+3. Buat `%USERPROFILE%\.cloudflared\config.yml`, ganti `<TUNNEL_UUID>` dengan UUID dari langkah sebelumnya dan `<WINDOWS_USER>` dengan nama folder user Windows:
+
+   ```yaml
+   tunnel: <TUNNEL_UUID>
+   credentials-file: 'C:\Users\<WINDOWS_USER>\.cloudflared\<TUNNEL_UUID>.json'
+   ingress:
+     - hostname: apichat.bpsrembang.my.id
+       service: http://127.0.0.1:8000
+     - service: http_status:404
+   ```
+
+4. Jalankan server PHP lokal dan Named Tunnel. Biarkan kedua proses tetap aktif:
+
+   ```powershell
+   php -S 127.0.0.1:8000 -t public
+   ```
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\cloudflared\cloudflared.exe" --config "$env:USERPROFILE\.cloudflared\config.yml" tunnel run bpsrembang-rag-api
+   ```
+
+API akan tersedia di `https://apichat.bpsrembang.my.id/`. Berikan Bearer token API kepada penguji secara privat. Jangan bagikan file kredensial tunnel atau token Cloudflare, dan jangan commit keduanya ke Git.
+
+## Membuka API sementara melalui Quick Tunnel
 
 Quick Tunnel memberi URL publik sementara tanpa membuka port router. API tetap dilindungi Bearer token; bagikan token hanya secara privat kepada teman penguji.
 
