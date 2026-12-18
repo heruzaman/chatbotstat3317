@@ -19,13 +19,22 @@ if (!function_exists('curl_init')) {
 }
 
 $apiUrl = getenv('RAG_API_URL') ?: 'http://127.0.0.1:8000/';
+$apiToken = getenv('RAG_API_TOKEN') ?: '';
+if (strlen($apiToken) < 32) {
+    fwrite(STDERR, "Atur RAG_API_TOKEN ke token API dari pemilik server.\n");
+    exit(1);
+}
+
 $payload = json_encode(['question' => $question], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
 $curl = curl_init($apiUrl);
 curl_setopt_array($curl, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => $payload,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'Authorization: Bearer ' . $apiToken,
+    ],
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT => 120,
 ]);

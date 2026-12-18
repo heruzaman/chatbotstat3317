@@ -21,13 +21,40 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, ['error' => 'Gunakan POST dengan JSON {"question":"..."}']);
 }
 
+$apiToken = $_ENV['API_TOKEN'] ?? '';
+if (!is_string($apiToken) || strlen($apiToken) < 32) {
+    respond(503, ['error' => 'API_TOKEN belum dikonfigurasi dengan aman di server.']);
+}
+
+$authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$providedToken = str_starts_with($authorization, 'Bearer ')
+    ? substr($authorization, 7)
+    : '';
+
+if (!hash_equals($apiToken, $providedToken)) {
+    header('WWW-Authenticate: Bearer');
+    respond(401, ['error' => 'Token API tidak valid atau tidak diberikan.']);
+}
+
+$contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+if ($contentLength > 20000) {
+    respond(413, ['error' => 'Ukuran request terlalu besar.']);
+}
+
 try {
-    $payload = json_decode((string) file_get_contents('php://input'), true, 512, JSON_THROW_ON_ERROR);
+    $rawBody = (string) file_get_contents('php://input');
+    if (strlen($rawBody) > 20000) {
+        respond(413, ['error' => 'Ukuran request terlalu besar.']);
+    }
+
+    $payload = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
 } catch (JsonException) {
     respond(400, ['error' => 'Body harus berupa JSON yang valid.']);
 }
 
-$question = is_array($payload) ? trim((string) ($payload['question'] ?? '')) : '';
+$question = is_array($payload) && is_string($payload['question'] ?? null)
+    ? trim($payload['question'])
+    : '';
 if ($question === '' || strlen($question) > 16000) {
     respond(400, ['error' => 'question wajib diisi dan maksimal 16000 byte.']);
 }
