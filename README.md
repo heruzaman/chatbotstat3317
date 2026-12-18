@@ -46,11 +46,11 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
 
    | tahun | turunan_tahun | nama_indikator | judul_baris | daftar_baris | unit | nilai |
    |---:|---|---|---|---|---|---:|
-   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Rumah Tangga | Unit data | Nilai komponen |
-   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi LNPRT | Unit data | Nilai komponen |
-   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Pemerintah | Unit data | Nilai komponen |
-   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | PMTB | Unit data | Nilai komponen |
-   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Lainnya | Unit data | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Rumah Tangga | persen | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi LNPRT | persen | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Pemerintah | persen | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | PMTB | persen | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Lainnya | persen | Nilai komponen |
 
 4. Jalankan Ollama dan unduh model gratis/lokal:
 
