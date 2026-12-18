@@ -4,7 +4,7 @@ Starter project RAG lokal: Neuron AI mengelola retrieval dan chat, MySQL menjadi
 
 ## Pendekatan skema data BPS
 
-Chatbot ini dikembangkan dengan pendekatan yang menyesuaikan skema tabel dinamis seperti yang digunakan pada website BPS. Data statistik diperlakukan sebagai pasangan indikator, tahun, dan nilai, bukan sebagai artikel dengan format tetap. Pada skema contoh proyek ini, ketiganya direpresentasikan oleh kolom `nama_indikator`, `tahun`, dan `nilai`.
+Chatbot ini dikembangkan dengan pendekatan yang menyesuaikan skema tabel dinamis seperti yang digunakan pada website BPS. Data statistik disimpan sebagai satu observasi per baris, dengan periode, indikator, judul kelompok, nama baris, unit, dan nilai. Pada skema proyek ini, kolomnya adalah `tahun`, `turunan_tahun`, `nama_indikator`, `judul_baris`, `daftar_baris`, `unit`, dan `nilai`.
 
 Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMNS`, sehingga proses indexing dapat diarahkan ke tabel data yang sesuai. Penyesuaian ini dilakukan melalui konfigurasi; proyek ini tidak otomatis menemukan atau membaca semua variasi skema BPS.
 
@@ -30,18 +30,27 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
    mysql -u root -p < database/schema.sql
    ```
 
-   Tabel contoh `knowledge_articles` memakai kolom `nama_indikator`, `tahun`, dan `nilai`. Jika tabel lama sudah ada dengan kolom `title` dan `content`, backup database lalu jalankan migrasi satu kali:
+   Tabel `knowledge_articles` memakai kolom `tahun`, `turunan_tahun`, `nama_indikator`, `judul_baris`, `daftar_baris`, `unit`, dan `nilai`. Jika tabel lama masih memakai kolom `title` dan `content`, backup database lalu jalankan migrasi:
 
    ```powershell
    mysql -u root -p rag_demo < database/migrate_knowledge_articles.sql
    ```
 
-   Migrasi mempertahankan kolom lama dan membuatnya nullable. Isi kolom indikator yang baru sebelum indexing:
+   Jika database sudah memakai versi sebelumnya dengan `nama_indikator`, `tahun`, dan `nilai`, gunakan migrasi tambahan ini:
 
-   ```sql
-   INSERT INTO knowledge_articles (nama_indikator, tahun, nilai)
-   VALUES ('Indikator Contoh A', 2025, 15.7);
+   ```powershell
+   mysql -u root -p rag_demo < database/migrate_indicator_details.sql
    ```
+
+   Kedua migrasi mempertahankan data/kolom lama dan menambahkan kolom baru sebagai nullable. Isi kolom-kolom baru sebelum indexing. Setiap komponen `daftar_baris` disimpan sebagai baris tersendiri, dengan `nilai` angka untuk komponen tersebut dan `judul_baris` yang sama untuk kelompoknya. Contoh bentuk datanya:
+
+   | tahun | turunan_tahun | nama_indikator | judul_baris | daftar_baris | unit | nilai |
+   |---:|---|---|---|---|---|---:|
+   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Rumah Tangga | Unit data | Nilai komponen |
+   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi LNPRT | Unit data | Nilai komponen |
+   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Pemerintah | Unit data | Nilai komponen |
+   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | PMTB | Unit data | Nilai komponen |
+   | 2026 | Triwulan 1 | Nama indikator | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Lainnya | Unit data | Nilai komponen |
 
 4. Jalankan Ollama dan unduh model gratis/lokal:
 
@@ -165,7 +174,7 @@ Quick Tunnel cocok untuk uji coba singkat, bukan layanan produksi. Matikan prose
 
 ## Menggunakan tabel MySQL sendiri
 
-Atur `MYSQL_TABLE` dan `MYSQL_COLUMNS` ke nama tabel serta daftar kolom yang memuat teks berguna. Untuk contoh ini, konfigurasi kolomnya adalah `nama_indikator,tahun,nilai`. Kolom dipilih secara eksplisit; identifier divalidasi sebelum dimasukkan ke query. Gunakan akun MySQL read-only dengan hak `SELECT` hanya pada tabel yang diindeks.
+Atur `MYSQL_TABLE` dan `MYSQL_COLUMNS` ke nama tabel serta daftar kolom yang memuat teks berguna. Untuk contoh ini, kolomnya `tahun,turunan_tahun,nama_indikator,judul_baris,daftar_baris,unit,nilai`. Kolom dipilih secara eksplisit; identifier divalidasi sebelum dimasukkan ke query. Gunakan akun MySQL read-only dengan hak `SELECT` hanya pada tabel yang diindeks.
 
 Setiap proses indexing membaca maksimal `MYSQL_MAX_ROWS` baris, mengubah nilai skalar menjadi teks, memecah teks menjadi potongan, lalu mengganti index untuk tabel tersebut. Data MySQL tidak dikirim ke layanan cloud; chat dan embedding diarahkan ke URL Ollama di `OLLAMA_URL`. Perubahan model embedding memerlukan indexing ulang.
 

@@ -6,13 +6,12 @@ USE rag_demo;
 
 CREATE TABLE IF NOT EXISTS knowledge_articles (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  nama_indikator VARCHAR(255) NOT NULL,
   tahun SMALLINT UNSIGNED NOT NULL,
+  turunan_tahun VARCHAR(100) NOT NULL,
+  nama_indikator VARCHAR(255) NOT NULL,
+  judul_baris VARCHAR(500) NOT NULL,
+  daftar_baris VARCHAR(255) NOT NULL,
+  unit VARCHAR(100) NOT NULL,
   nilai DECIMAL(20, 6) NOT NULL,
-  KEY idx_knowledge_articles_indikator_tahun (nama_indikator, tahun)
+  KEY idx_knowledge_articles_period_indicator (tahun, turunan_tahun, nama_indikator)
 );
-
-INSERT INTO knowledge_articles (nama_indikator, tahun, nilai) VALUES
-  ('TPT', 2023, 12.5),
-  ('TPT', 2024, 14.2),
-  ('TPT', 2025, 87.3);
