@@ -51,6 +51,7 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
    | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Konsumsi Pemerintah | persen | Nilai komponen |
    | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | PMTB | persen | Nilai komponen |
    | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Lainnya | persen | Nilai komponen |
+   | 2026 | Triwulan 1 | Sumber Pertumbuhan (Y-on-Y) Produk Domestik Regional Bruto (PDRB) Triwulanan Atas Dasar Harga Konstan (2010=100) Menurut Lima Komponen Pengeluaran Kabupaten Rembang | Komponen PDRB Menurut Pengeluaran (5 Komponen) | Produk Domestik Regional Bruto | persen | Nilai komponen |
 
 4. Jalankan Ollama dan unduh model gratis/lokal:
 
@@ -59,13 +60,25 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
    ollama pull nomic-embed-text
    ```
 
-5. Indeks data MySQL. Jalankan ulang perintah ini setelah data sumber berubah:
+5. Untuk mengimpor JSON BPS, isi `BPS_JSON_URL` di `.env` dengan URL Web API BPS lengkap, atau berikan URL sebagai argumen. Format URL data BPS mencakup domain, ID variabel, tahun, dan API key, misalnya `https://webapi.bps.go.id/v1/api/list/model/data/domain/3317/var/734/th/126/key/{BPS_API_KEY}?lang=ind`. Simpan API key di `.env`, jangan commit atau membagikan URL yang berisi key:
+
+   ```powershell
+   php bin\import-bps-json.php
+   ```
+
+   ```powershell
+   php bin\import-bps-json.php "https://url-json-bps-anda"
+   ```
+
+   Script memetakan label `var` ke `nama_indikator`, `unit` ke `unit`, `labelvervar` ke `judul_baris`, label `vervar` ke `daftar_baris`, label `tahun` ke `tahun`, label `turtahun` ke `turunan_tahun`, dan nilai `datacontent` ke `nilai`. Kode `datacontent` diurai memakai ID `vervar`, `var`, `turvar`, `tahun`, dan `turtahun`. Semua label `vervar`, termasuk agregat PDRB, diimpor sebagai baris tersendiri. Import berulang mengganti baris untuk indikator, judul, tahun, dan periode yang sama.
+
+6. Indeks data MySQL. Jalankan ulang perintah ini setelah data sumber berubah:
 
    ```powershell
    php bin/index-mysql.php
    ```
 
-6. Konfigurasikan token API pada `.env`. Buat token acak minimal 32 karakter; contoh PowerShell:
+7. Konfigurasikan token API pada `.env`. Buat token acak minimal 32 karakter; contoh PowerShell:
 
    ```powershell
    $token = php -r "echo bin2hex(random_bytes(32));"
@@ -74,13 +87,13 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
 
    Jangan masukkan token ke GitHub atau bagikan di tempat publik.
 
-7. Jalankan endpoint lokal:
+8. Jalankan endpoint lokal:
 
    ```powershell
    php -S 127.0.0.1:8000 -t public
    ```
 
-8. Tanyakan ke chatbot menggunakan file PHP. Set `RAG_API_TOKEN` di terminal:
+9. Tanyakan ke chatbot menggunakan file PHP. Set `RAG_API_TOKEN` di terminal:
 
    ```powershell
    $env:RAG_API_TOKEN = (Get-Content .env | Where-Object { $_ -like 'API_TOKEN=*' }).Split('=', 2)[1]
@@ -94,6 +107,18 @@ Nama tabel dan kolom sumber dapat diatur melalui `MYSQL_TABLE` dan `MYSQL_COLUMN
    ```
 
    Pastikan API pada langkah sebelumnya tetap berjalan di terminal lain. URL API dapat diubah lewat environment variable `RAG_API_URL`.
+
+## Aplikasi desktop Windows
+
+Monitor desktop native dapat memantau dan menjalankan Ollama serta PHP RAG API. Aplikasi memeriksa endpoint lokal secara berkala dan hanya dapat menghentikan proses yang dimulainya sendiri; layanan yang sudah berjalan dari proses lain tidak akan dihentikan.
+
+Jalankan dari folder proyek dengan .NET 10 SDK:
+
+```powershell
+dotnet run --project desktop\RagServiceMonitor
+```
+
+Tombol Start API menjalankan `php -S 127.0.0.1:8000 -t public` dari folder proyek. Pastikan PHP dan Ollama tersedia di `PATH` (Ollama juga dideteksi pada lokasi instalasi Windows standar). Aplikasi desktop ini tidak mengelola MySQL atau Cloudflare Tunnel.
 
 ## Web chat client
 

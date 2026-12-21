@@ -2,3 +2,5 @@
 /.env
 /storage/vectors/
 /storage/logs/
+/desktop/RagServiceMonitor/bin/
+/desktop/RagServiceMonitor/obj/
